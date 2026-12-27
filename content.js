@@ -1,8 +1,8 @@
 (() => {
   const STYLE_ID = "hafif-reklam-engelleyici-cosmetic";
 
-  // Yalnızca yüksek güvenilirlikli, site bozma riski düşük genel ve Türkçe reklam seçicileri.
-  // Çerez (cookie) pencereleri bilinçli olarak hariç tutulmuştur.
+  // High-confidence, low-breakage generic and Turkish ad selectors.
+  // Cookie consent banners are intentionally excluded.
   const COSMETIC_CSS = `
     ins.adsbygoogle,
     iframe[id^="google_ads_iframe"],

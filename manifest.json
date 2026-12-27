@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Hafif Reklam Engelleyici",
+  "name": "Lightweight Ad Blocker",
   "version": "2.0.0",
-  "description": "declarativeNetRequest API ve hafif CSS kozmetik filtreleme kullanan, sıfır telemetrili reklam ve izleyici engelleyici.",
+  "description": "Zero-telemetry ad and tracker blocker using the declarativeNetRequest API and lightweight CSS cosmetic filtering.",
   "permissions": [
     "declarativeNetRequest",
     "storage",
@@ -13,7 +13,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Hafif Reklam Engelleyici",
+    "default_title": "Lightweight Ad Blocker",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

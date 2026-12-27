@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """
-Hafif Reklam Engelleyici - Statik DNR Kural Derleyici
+Lightweight Ad Blocker - Static DNR Rule Compiler
 
-Resmi açık kaynak filtre listelerini (EasyList, EasyPrivacy, AdGuard Turkish)
-indirir ve Chrome Manifest V3 declarativeNetRequest (DNR) formatına güvenli
-biçimde dönüştürür.
+Downloads official open-source filter lists (EasyList, EasyPrivacy, AdGuard Turkish)
+and safely converts them into Chrome Manifest V3 declarativeNetRequest (DNR) format.
 
-Saf alan adı kurallarını Chrome'un yerel `requestDomains` özelliğiyle gruplayarak
-100.000'e yakın alan adını sadece birkaç yüz kural içinde yüksek performansla
-kapsar.
+Groups pure domain rules using Chrome's native `requestDomains` feature to cover
+nearly 100,000 domains in just a few hundred high-performance rules.
 
-Kullanım:
+Usage:
     uv run scripts/update_rules.py
 """
 
@@ -28,14 +26,14 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RULES_DIR = ROOT_DIR / "rules"
 
-# Her requestDomains kuralında en fazla kaç alan adı gruplansın
+# Maximum number of domains grouped per requestDomains rule
 DOMAIN_CHUNK_SIZE = 500
 
-# Chrome MV3 garanti edilen statik kural sınırı: 30.000
+# Chrome MV3 guaranteed static rule limit: 30,000
 SOURCES = [
     {
         "id": "ads",
-        "name": "Reklamlar (EasyList)",
+        "name": "Ads (EasyList)",
         "output": RULES_DIR / "ads.json",
         "max_rules": 12000,
         "urls": [
@@ -80,7 +78,7 @@ SOURCES = [
     },
     {
         "id": "privacy",
-        "name": "İzleyiciler (EasyPrivacy)",
+        "name": "Trackers (EasyPrivacy)",
         "output": RULES_DIR / "privacy.json",
         "max_rules": 12000,
         "urls": [
@@ -98,7 +96,7 @@ SOURCES = [
     },
     {
         "id": "turkish",
-        "name": "Türkçe Filtreler (AdGuard TR)",
+        "name": "Turkish Filters (AdGuard TR)",
         "output": RULES_DIR / "turkish.json",
         "max_rules": 4000,
         "urls": [
@@ -138,7 +136,7 @@ def download_list(urls: list[str]) -> str:
     for url in urls:
         req = urllib.request.Request(
             url,
-            headers={"User-Agent": "HafifReklamEngelleyici-RuleCompiler/1.0"},
+            headers={"User-Agent": "LightweightAdBlocker-RuleCompiler/1.0"},
         )
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
@@ -147,8 +145,8 @@ def download_list(urls: list[str]) -> str:
                     return data
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
-            print(f"  [uyarı] İndirilemedi ({url}): {exc}", file=sys.stderr)
-    raise RuntimeError(f"Hiçbir kaynaktan liste indirilemedi: {last_error}")
+            print(f"  [warning] Failed to download ({url}): {exc}", file=sys.stderr)
+    raise RuntimeError(f"Could not download filter list from any source: {last_error}")
 
 
 def parse_domain_list(raw: str) -> tuple[list[str], list[str]] | None:
@@ -176,15 +174,15 @@ def validate_url_filter(url_filter: str) -> bool:
         return False
     if url_filter in ("*", "||", "||^", "|http://", "|https://"):
         return False
-    # Regex kurallarını atla
+    # Skip regex rules
     if url_filter.startswith("/") and url_filter.endswith("/") and len(url_filter) > 2:
         return False
-    # Chrome DNR: ||* ve |* geçersiz; || sonrası alfanümerik karakter ile başlamalı
+    # Chrome DNR: ||* and |* are invalid; || must be followed by an alphanumeric character
     if url_filter.startswith(("||*", "|*", "|||")) or url_filter.endswith("||"):
         return False
     if url_filter.startswith("||") and (len(url_filter) <= 2 or not url_filter[2].isalnum()):
         return False
-    # Chrome DNR: || sadece başta olabilir, | sadece başta veya sonda olabilir
+    # Chrome DNR: || is only allowed at the start; | is only allowed at the start or end
     stripped = url_filter
     if stripped.startswith("||"):
         stripped = stripped[2:]
@@ -199,11 +197,11 @@ def validate_url_filter(url_filter: str) -> bool:
 
 def parse_abp_line(line: str) -> tuple[str, dict] | None:
     """
-    Tek bir ABP/AdGuard satırını (kind, payload) ikilisine çevirir.
+    Converts a single ABP/AdGuard line into a (kind, payload) tuple.
     kind:
-      - "pure_domain_block": requestDomains altında gruplanabilir saf alan adı blok kuralı
-      - "allow": istisna (@@) kuralı
-      - "url_block": domain+yol veya genel URL desen blok kuralı
+      - "pure_domain_block": pure domain block rule groupable under requestDomains
+      - "allow": exception (@@) rule
+      - "url_block": domain+path or generic URL pattern block rule
     """
     line = line.strip()
     if not line or line.startswith("!") or line.startswith("["):
@@ -259,14 +257,14 @@ def parse_abp_line(line: str) -> tuple[str, dict] | None:
             elif opt_lower == "important":
                 continue
             else:
-                # Karmaşık/riskli veya DNR'da desteklenmeyen seçenekleri güvenle atla
+                # Safely skip complex/unsupported DNR options
                 return None
 
-    # Chrome DNR: resourceTypes ve excludedResourceTypes birlikte kullanılamaz
+    # Chrome DNR: resourceTypes and excludedResourceTypes cannot be used together
     if included_types and excluded_types:
         return None
 
-    # Saf alan adı kuralı mı? (||example.com^ ve initiatorDomains kısıtı yoksa requestDomains ile grupla)
+    # Pure domain rule? (||example.com^ without initiatorDomains constraints -> group via requestDomains)
     pure_match = PURE_DOMAIN_FILTER_RE.match(pattern.lower())
     if (
         not is_allow
@@ -331,46 +329,46 @@ def rule_dedup_key(rule: dict) -> str:
 
 def validate_ruleset(rules: list[dict], max_rules: int, name: str) -> None:
     if not rules:
-        raise ValueError(f"{name}: Kural listesi boş!")
+        raise ValueError(f"{name}: Ruleset is empty!")
     if len(rules) > max_rules:
-        raise ValueError(f"{name}: Kural sayısı limiti aşıyor ({len(rules)} > {max_rules})")
+        raise ValueError(f"{name}: Rule count exceeds limit ({len(rules)} > {max_rules})")
 
     seen_ids: set[int] = set()
     for rule in rules:
         rid = rule.get("id")
         if not isinstance(rid, int) or rid < 1 or rid in seen_ids:
-            raise ValueError(f"{name}: Geçersiz veya yinelenen kural ID: {rid}")
+            raise ValueError(f"{name}: Invalid or duplicate rule ID: {rid}")
         seen_ids.add(rid)
 
         cond = rule["condition"]
         if "resourceTypes" in cond and "excludedResourceTypes" in cond:
-            raise ValueError(f"{name}: ID {rid} hem resourceTypes hem excludedResourceTypes içeriyor")
+            raise ValueError(f"{name}: ID {rid} contains both resourceTypes and excludedResourceTypes")
         if rule["action"]["type"] == "block":
             rtypes = cond.get("resourceTypes", [])
             if "main_frame" in rtypes:
-                raise ValueError(f"{name}: ID {rid} main_frame engelliyor!")
+                raise ValueError(f"{name}: ID {rid} blocks main_frame!")
 
         if "urlFilter" in cond:
             uf = cond["urlFilter"]
             if not uf or not is_ascii(uf):
-                raise ValueError(f"{name}: ID {rid} geçersiz urlFilter: {uf!r}")
+                raise ValueError(f"{name}: ID {rid} has invalid urlFilter: {uf!r}")
         elif "requestDomains" in cond:
             rdomains = cond["requestDomains"]
             if not rdomains or not all(DOMAIN_RE.match(d) for d in rdomains):
-                raise ValueError(f"{name}: ID {rid} geçersiz requestDomains içeriyor")
+                raise ValueError(f"{name}: ID {rid} has invalid requestDomains")
         else:
-            raise ValueError(f"{name}: ID {rid} ne urlFilter ne requestDomains içeriyor")
+            raise ValueError(f"{name}: ID {rid} has neither urlFilter nor requestDomains")
 
 
 def compile_source(source: dict) -> dict[str, int]:
-    print(f"İndiriliyor: {source['name']} ...")
+    print(f"Downloading: {source['name']} ...")
     raw_text = download_list(source["urls"])
 
     # (base_condition_json) -> set of domains
     domain_groups: dict[str, set[str]] = defaultdict(set)
     base_conditions: dict[str, dict] = {}
 
-    # Çekirdek alan adlarını ekle
+    # Add seed domains
     default_base = {"excludedResourceTypes": ["main_frame"]}
     default_base_key = json.dumps(default_base, sort_keys=True, separators=(",", ":"))
     base_conditions[default_base_key] = default_base
@@ -401,7 +399,7 @@ def compile_source(source: dict) -> dict[str, int]:
             else:
                 url_block_rules.append(payload)
 
-    # Gruplanmış alan adlarını DOMAIN_CHUNK_SIZE parçalarına bölerek DNR kurallarına çevir
+    # Split grouped domains into DOMAIN_CHUNK_SIZE chunks and convert to DNR rules
     grouped_domain_rules: list[dict] = []
     total_domains = 0
     for bc_key in sorted(domain_groups.keys()):
@@ -422,12 +420,12 @@ def compile_source(source: dict) -> dict[str, int]:
     max_rules = source["max_rules"]
     selected: list[dict] = []
 
-    # 1. İstisna kuralları (site bozulmasını önler)
+    # 1. Exception rules (prevent site breakage)
     selected.extend(allow_rules[: int(max_rules * 0.25)])
-    # 2. Gruplanmış saf alan adı kuralları (en yüksek kapsam / en düşük kural maliyeti)
+    # 2. Grouped pure domain rules (highest coverage / lowest rule cost)
     remaining = max_rules - len(selected)
     selected.extend(grouped_domain_rules[:remaining])
-    # 3. Domain+yol ve genel URL desen kuralları
+    # 3. Domain+path and generic URL pattern rules
     remaining = max_rules - len(selected)
     if remaining > 0:
         selected.extend(url_block_rules[:remaining])
@@ -444,8 +442,8 @@ def compile_source(source: dict) -> dict[str, int]:
 
     size_kb = output_path.stat().st_size / 1024
     print(
-        f"  -> {output_path.relative_to(ROOT_DIR)}: {len(final_rules)} DNR kuralı "
-        f"({total_domains} alan adı + {len(url_block_rules)} URL deseni + {len(allow_rules)} istisna, "
+        f"  -> {output_path.relative_to(ROOT_DIR)}: {len(final_rules)} DNR rules "
+        f"({total_domains} domains + {len(url_block_rules)} URL patterns + {len(allow_rules)} exceptions, "
         f"{size_kb:.0f} KB)"
     )
     return {
@@ -472,16 +470,16 @@ def main() -> int:
         meta["totalDomains"] += stats["domains"]
 
     if meta["totalRules"] > 30000:
-        raise ValueError(f"Toplam statik kural sayısı 30.000 sınırını aştı: {meta['totalRules']}")
+        raise ValueError(f"Total static rule count exceeds 30,000 limit: {meta['totalRules']}")
 
     meta_path = RULES_DIR / "meta.json"
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
     print(
-        f"\nTamamlandı! Toplam {meta['totalRules']} statik DNR kuralı "
-        f"({meta['totalDomains']} alan adı kapsanıyor, sınır: 30.000)."
+        f"\nDone! Total {meta['totalRules']} static DNR rules "
+        f"({meta['totalDomains']} domains covered, limit: 30,000)."
     )
-    print(f"Özet: {meta_path.relative_to(ROOT_DIR)}")
+    print(f"Summary: {meta_path.relative_to(ROOT_DIR)}")
     return 0
 
 

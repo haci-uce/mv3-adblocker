@@ -43,7 +43,7 @@ function isDomainWhitelisted(domain, whitelist) {
 }
 
 function formatNumber(n) {
-  return Number(n).toLocaleString("tr-TR");
+  return Number(n).toLocaleString("en-US");
 }
 
 function render() {
@@ -60,12 +60,12 @@ function render() {
   statusCard.classList.remove("disabled", "paused");
   if (!enabled) {
     statusCard.classList.add("disabled");
-    statusText.textContent = "Koruma Devre Dışı";
+    statusText.textContent = "Protection Disabled";
   } else if (sitePaused) {
     statusCard.classList.add("paused");
-    statusText.textContent = "Bu Sitede Duraklatıldı";
+    statusText.textContent = "Paused on This Site";
   } else {
-    statusText.textContent = "Koruma Aktif";
+    statusText.textContent = "Protection Active";
   }
 
   if (activeDomain) {
@@ -73,7 +73,7 @@ function render() {
     siteDomainEl.textContent = activeDomain;
     siteToggleBtn.disabled = !enabled;
     siteToggleBtn.classList.toggle("paused", sitePaused);
-    siteToggleBtn.textContent = sitePaused ? "Etkinleştir" : "Duraklat";
+    siteToggleBtn.textContent = sitePaused ? "Resume" : "Pause";
   } else {
     siteCard.classList.add("hidden");
   }
@@ -86,19 +86,19 @@ async function loadMeta() {
     const meta = await res.json();
 
     if (meta.rulesets?.ads) {
-      categoryMetaEls.ads.textContent = `EasyList · ${formatNumber(meta.rulesets.ads.domains)} alan adı`;
+      categoryMetaEls.ads.textContent = `EasyList · ${formatNumber(meta.rulesets.ads.domains)} domains`;
     }
     if (meta.rulesets?.privacy) {
-      categoryMetaEls.privacy.textContent = `EasyPrivacy · ${formatNumber(meta.rulesets.privacy.domains)} alan adı`;
+      categoryMetaEls.privacy.textContent = `EasyPrivacy · ${formatNumber(meta.rulesets.privacy.domains)} domains`;
     }
     if (meta.rulesets?.turkish) {
-      categoryMetaEls.turkish.textContent = `AdGuard TR · ${formatNumber(meta.rulesets.turkish.rules)} kural`;
+      categoryMetaEls.turkish.textContent = `AdGuard TR · ${formatNumber(meta.rulesets.turkish.rules)} rules`;
     }
     if (meta.totalRules && meta.updatedAt) {
-      footerMeta.textContent = `${formatNumber(meta.totalRules)} DNR kuralı · Güncelleme: ${meta.updatedAt}`;
+      footerMeta.textContent = `${formatNumber(meta.totalRules)} DNR rules · Updated: ${meta.updatedAt}`;
     }
   } catch {
-    // meta.json okunamazsa varsayılan etiketler kalır
+    // Keep default labels if meta.json cannot be read
   }
 }
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hafif Reklam Engelleyici</title>
+  <title>Lightweight Ad Blocker</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
@@ -12,11 +12,11 @@
       <div class="title-group">
         <img src="icons/icon48.png" alt="Logo" class="logo" />
         <div>
-          <h1>Reklam Engelleyici</h1>
-          <p class="subtitle">Manifest V3 · Sıfır Telemetri</p>
+          <h1>Ad Blocker</h1>
+          <p class="subtitle">Manifest V3 · Zero Telemetry</p>
         </div>
       </div>
-      <label class="switch" aria-label="Reklam engelleyiciyi aç veya kapat">
+      <label class="switch" aria-label="Toggle ad blocker">
         <input type="checkbox" id="toggleSwitch" checked />
         <span class="slider"></span>
       </label>
@@ -24,24 +24,24 @@
 
     <section class="status-card" id="statusCard">
       <span class="status-dot" id="statusDot"></span>
-      <span class="status-text" id="statusText">Koruma Aktif</span>
+      <span class="status-text" id="statusText">Protection Active</span>
     </section>
 
     <section class="site-card hidden" id="siteCard">
       <div class="site-info">
-        <span class="site-label">Aktif Site</span>
+        <span class="site-label">Active Site</span>
         <span class="site-domain" id="siteDomain">-</span>
       </div>
-      <button type="button" class="site-btn" id="siteToggleBtn">Duraklat</button>
+      <button type="button" class="site-btn" id="siteToggleBtn">Pause</button>
     </section>
 
     <section class="categories" id="categoriesSection">
       <div class="category-item">
         <div class="category-meta">
-          <span class="category-label">Reklamlar</span>
+          <span class="category-label">Ads</span>
           <span class="category-sub" id="metaAds">EasyList</span>
         </div>
-        <label class="switch switch-sm" aria-label="Reklam filtresini aç veya kapat">
+        <label class="switch switch-sm" aria-label="Toggle ads filter">
           <input type="checkbox" id="catAds" checked />
           <span class="slider"></span>
         </label>
@@ -49,10 +49,10 @@
 
       <div class="category-item">
         <div class="category-meta">
-          <span class="category-label">İzleyiciler</span>
+          <span class="category-label">Trackers</span>
           <span class="category-sub" id="metaPrivacy">EasyPrivacy</span>
         </div>
-        <label class="switch switch-sm" aria-label="İzleyici filtresini aç veya kapat">
+        <label class="switch switch-sm" aria-label="Toggle trackers filter">
           <input type="checkbox" id="catPrivacy" checked />
           <span class="slider"></span>
         </label>
@@ -60,10 +60,10 @@
 
       <div class="category-item">
         <div class="category-meta">
-          <span class="category-label">Türkçe Filtreler</span>
+          <span class="category-label">Turkish Filters</span>
           <span class="category-sub" id="metaTurkish">AdGuard TR</span>
         </div>
-        <label class="switch switch-sm" aria-label="Türkçe filtreyi aç veya kapat">
+        <label class="switch switch-sm" aria-label="Toggle Turkish filter">
           <input type="checkbox" id="catTurkish" checked />
           <span class="slider"></span>
         </label>
@@ -71,7 +71,7 @@
     </section>
 
     <footer class="footer" id="footerMeta">
-      Yerel DNR motoru
+      Local DNR engine
     </footer>
   </main>
 
