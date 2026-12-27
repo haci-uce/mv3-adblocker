@@ -11,9 +11,13 @@ A zero-telemetry, lightweight Chrome/Chromium ad and tracker blocker built on **
 
 ## Installation (Unpacked)
 
-1. Open `chrome://extensions/` in Chrome, Brave, or Chromium.
-2. Enable **Developer mode** in the top-right corner.
-3. Click **Load unpacked** and select this repository folder.
+1. Clone this repository (or download and extract the ZIP):
+   ```bash
+   git clone https://github.com/haci-uce/mv3-adblocker.git
+   ```
+2. Open `chrome://extensions/` in Chrome, Brave, or Chromium.
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the cloned `mv3-adblocker` folder.
 
 ## Updating Filter Lists
 
