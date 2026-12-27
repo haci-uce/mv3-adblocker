@@ -41,7 +41,7 @@ async function applyRulesets(state) {
       disableRulesetIds,
     });
   } catch (err) {
-    console.error("Ruleset guncellenemedi:", err);
+    console.error("Failed to update rulesets:", err);
   }
 
   try {
@@ -59,7 +59,7 @@ async function applyRulesets(state) {
       await chrome.action.setBadgeText({ text: "OFF" });
     }
   } catch (err) {
-    console.error("Rozet guncellenemedi:", err);
+    console.error("Failed to update badge:", err);
   }
 }
 
@@ -82,7 +82,7 @@ async function applyWhitelist(whitelist) {
       addRules,
     });
   } catch (err) {
-    console.error("Beyaz liste kurallari guncellenemedi:", err);
+    console.error("Failed to update whitelist rules:", err);
   }
 }
 
