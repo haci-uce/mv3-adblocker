@@ -1,0 +1,25 @@
+{
+  "updatedAt": "2026-12-04",
+  "rulesets": {
+    "ads": {
+      "rules": 3467,
+      "domains": 48056,
+      "urlPatterns": 2812,
+      "exceptions": 537
+    },
+    "privacy": {
+      "rules": 9159,
+      "domains": 47544,
+      "urlPatterns": 8175,
+      "exceptions": 860
+    },
+    "turkish": {
+      "rules": 1307,
+      "domains": 202,
+      "urlPatterns": 1201,
+      "exceptions": 102
+    }
+  },
+  "totalRules": 13933,
+  "totalDomains": 95802
+}
